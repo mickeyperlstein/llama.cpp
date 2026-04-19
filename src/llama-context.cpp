@@ -2902,7 +2902,11 @@ llama_context_params llama_context_default_params() {
         /*.defrag_thold                =*/ -1.0f,
         /*.cb_eval                     =*/ nullptr,
         /*.cb_eval_user_data           =*/ nullptr,
+#ifdef LLAMA_TURBOQ
+        /*.type_k                      =*/ GGML_TYPE_TBQ4_0,
+#else
         /*.type_k                      =*/ GGML_TYPE_F16,
+#endif
         /*.type_v                      =*/ GGML_TYPE_F16,
         /*.abort_callback              =*/ nullptr,
         /*.abort_callback_data         =*/ nullptr,
