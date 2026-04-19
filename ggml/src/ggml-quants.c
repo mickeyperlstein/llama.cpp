@@ -7,7 +7,7 @@
 #include "ggml-cpu.h"
 
 // TurboQuant includes (for KV cache quantization)
-#include "../../turboq/turboq.h"
+#include "../../../turboq/turboq.h"
 
 #include <math.h>
 #include <string.h>

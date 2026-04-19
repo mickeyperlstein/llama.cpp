@@ -205,14 +205,14 @@ add_library(ggml-base
             ggml-threading.h
             ggml-quants.c
             ggml-quants.h
-            ../../turboq/turboq.c
-            ../../turboq/turboq.h
-            ../../turboq/turboq-types.c
-            ../../turboq/turboq-types.h
-            ../../turboq/codebook.c
-            ../../turboq/codebook.h
-            ../../turboq/hd3.c
-            ../../turboq/hd3.h
+            ../../../turboq/turboq.c
+            ../../../turboq/turboq.h
+            ../../../turboq/turboq-types.c
+            ../../../turboq/turboq-types.h
+            ../../../turboq/codebook.c
+            ../../../turboq/codebook.h
+            ../../../turboq/hd3.c
+            ../../../turboq/hd3.h
             gguf.cpp)
 
 set_target_properties(ggml-base PROPERTIES
@@ -221,7 +221,7 @@ set_target_properties(ggml-base PROPERTIES
 )
 
 target_include_directories(ggml-base PRIVATE . ../..)
-target_include_directories(ggml-base PRIVATE ../../turboq)
+target_include_directories(ggml-base PRIVATE ../../../turboq)
 if (GGML_BACKEND_DL)
     target_compile_definitions(ggml-base PUBLIC GGML_BACKEND_DL)
 endif()

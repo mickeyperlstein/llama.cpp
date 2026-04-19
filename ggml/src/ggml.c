@@ -11,7 +11,7 @@
 #include "ggml-quants.h"
 
 // TurboQuant integration for KV cache quantization
-#include "../../turboq/turboq.h"
+#include "../../../turboq/turboq.h"
 
 #ifdef GGML_USE_CPU_HBM
 #include <hbwmalloc.h>
