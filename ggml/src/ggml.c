@@ -10,6 +10,9 @@
 // FIXME: required here for quantization functions
 #include "ggml-quants.h"
 
+// TurboQuant integration for KV cache quantization
+#include "../../turboq/turboq.h"
+
 #ifdef GGML_USE_CPU_HBM
 #include <hbwmalloc.h>
 #endif
@@ -903,6 +906,22 @@ static const struct ggml_type_traits type_traits[GGML_TYPE_COUNT] = {
         .blck_size                = 0,
         .type_size                = 0,
         .is_quantized             = false,
+    },
+    [GGML_TYPE_TBQ4_0] = {
+        .type_name                = "tbq4_0",
+        .blck_size                = QK_TBQ4_0,
+        .type_size                = sizeof(block_tbq4_0),
+        .is_quantized             = true,
+        .to_float                 = (ggml_to_float_t) dequantize_row_tbq4,
+        .from_float_ref           = (ggml_from_float_t) quantize_row_tbq4_ref,
+    },
+    [GGML_TYPE_TBQ3_0] = {
+        .type_name                = "tbq3_0",
+        .blck_size                = QK_TBQ3_0,
+        .type_size                = sizeof(block_tbq3_0),
+        .is_quantized             = true,
+        .to_float                 = (ggml_to_float_t) dequantize_row_tbq3,
+        .from_float_ref           = (ggml_from_float_t) quantize_row_tbq3_ref,
     },
 };
 

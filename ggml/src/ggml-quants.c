@@ -6,6 +6,9 @@
 #include "ggml-cpu/ggml-cpu-impl.h"
 #include "ggml-cpu.h"
 
+// TurboQuant includes (for KV cache quantization)
+#include "../../turboq/turboq.h"
+
 #include <math.h>
 #include <string.h>
 #include <assert.h>
@@ -2667,6 +2670,45 @@ void dequantize_row_q8_K(const block_q8_K * GGML_RESTRICT x, float * GGML_RESTRI
         }
     }
 }
+
+// ================================ TurboQuant quantization ======================================
+
+// F16 conversion helpers
+static inline ggml_half turboq_f32_to_f16(float x) {
+    uint32_t u = *(uint32_t*)&x;
+    uint16_t h = ((u >> 16) & 0x8000) | (((u >> 23) - 112) << 10) | ((u >> 13) & 0x3ff);
+    return h;
+}
+
+static inline float turboq_f16_to_f32(ggml_half h) {
+    uint32_t w = ((uint32_t)h << 16) | 0x3c00;
+    return *(float*)&w;
+}
+
+#define TURBOQ_QUANTIZE_FUNCS(bits, block_struct) \
+void quantize_row_tbq##bits##_ref(const float * GGML_RESTRICT x, \
+                                   block_struct * GGML_RESTRICT y, int64_t k) { \
+    assert(k % 256 == 0); \
+    ggml_half f16_buf[256]; \
+    for (int i = 0; i < k/256; i++) { \
+        for (int j = 0; j < 256; j++) \
+            f16_buf[j] = turboq_f32_to_f16(x[i*256 + j]); \
+        turboq_encode_f16(f16_buf, &y[i], 256, bits, 0, 0); \
+    } \
+} \
+void dequantize_row_tbq##bits(const block_struct * GGML_RESTRICT x, \
+                              float * GGML_RESTRICT y, int64_t k) { \
+    assert(k % 256 == 0); \
+    ggml_half f16_buf[256]; \
+    for (int i = 0; i < k/256; i++) { \
+        turboq_decode_f16(&x[i], f16_buf, 256, bits, 0, 0); \
+        for (int j = 0; j < 256; j++) \
+            y[i*256 + j] = turboq_f16_to_f32(f16_buf[j]); \
+    } \
+}
+
+TURBOQ_QUANTIZE_FUNCS(4, block_tbq4_0)
+TURBOQ_QUANTIZE_FUNCS(3, block_tbq3_0)
 
 // ================================ IQ2 quantization =============================================
 
