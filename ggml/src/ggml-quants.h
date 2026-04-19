@@ -5,6 +5,9 @@
 
 #include "ggml.h"
 
+// TurboQuant block types
+#include "../../../turboq/turboq.h"
+
 // GGML internal header
 
 #ifdef __cplusplus
